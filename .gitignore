@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# macOS / editors
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Project artifacts (never commit)
+in/
+out/
+csv/
+last-run/
+temp/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Local/private config
+stockflow/config/config_master.yaml
+
+

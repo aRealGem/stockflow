@@ -1,0 +1,82 @@
+# stockflow/qc/specs.yaml
+#
+# SITE QC RULES + SOURCES / QUOTES
+#
+# Rationale and quotations are embedded here to keep an auditable record.
+# (Summarized from the official docs I cited previously.)
+#
+# Adobe Stock:
+#   - “We accept footage ranging from 5–60 seconds...”
+#   - “Maximum file size: 3900 MB (3.9 GB).”
+#   - “Deliver standard frame rates — 23.98, 24, 25, 29.97, 30, 50, 59.94, or 60.”
+#   - “Video container formats — MOV, MPG, MP4.”
+#   - “Video compression (codecs) — We recommend: ProRes; H.264.”
+#   - “Sound must be set to 48 kHz, 16‑bit uncompressed.”
+#
+# Shutterstock:
+#   - “Clips should be between 5 and 60 seconds.”
+#   - “File Format: QuickTime .mov or .mp4 … File Size: Maximum 4 GB.”
+#   - “CSV accepted; file name required in column A.”
+#
+# Pond5:
+#   - “Clips should be in the range of 5 to 60 seconds.”
+#   - “All videos should be prepared in MOV or MP4.” “AVI not accepted.”
+#   - “HD: up to 3GB; 4K/5K/6K: up to 5GB; 8K: up to 6GB.”
+#
+# ffmpeg (filtergraph & options used by this repo):
+#   - crop/vflip/overlay chain for band-hide; gblur sigma/steps knobs.
+#   - -movflags +faststart moves moov atom to head of MP4.
+#
+# NOTE: Always confirm portal-level CSV column names at upload time.
+# (These values reflect longstanding, widely used patterns.)
+#
+sources:
+  adobe:
+    duration: "We accept footage ranging from 5–60 seconds …"
+    max_size: "Maximum file size: 3900 MB (3.9 GB)."
+    fps: "Deliver standard frame rates — 23.98, 24, 25, 29.97, 30, 50, 59.94, or 60."
+    containers: "We accept MOV, MPG, MP4 formats."
+    codecs: "We recommend ProRes; H.264."
+    audio: "Sound must be set to 48 kHz, 16‑bit uncompressed."
+    prores_guidance: "Use QuickTime/ProRes for 10‑bit or higher 4:2:2+ sources; use H.264 for 8‑bit 4:2:0 (no quality gain by wrapping 8‑bit in 10‑bit ProRes)."
+  shutterstock:
+    duration: "Clips should be between 5 and 60 seconds."
+    format_size: "QuickTime .mov or .mp4; maximum 4 GB."
+    csv: "We accept descriptions, keywords, etc. as CSV; file name required in column A."
+  pond5:
+    duration: "Clips should be in the range of 5 to 60 seconds."
+    containers: "Prepare videos in MOV or MP4; AVI not accepted."
+    size_limits: "HD ≤3GB; 4K/5K/6K ≤5GB; 8K ≤6GB."
+
+specs:
+  adobe:
+    duration_sec:
+      min: 5
+      max: 60
+    max_size_mb: 3900
+    allowed_containers: ["mp4", "mov", "mpg"]
+    fps_allowed: [23.98, 24, 25, 29.97, 30, 50, 59.94, 60]
+    recommended_codecs: ["h264", "prores"]
+    audio:
+      allow_audio: true
+      required_for_acceptance: false
+      sample_rate_hz: 48000
+      bit_depth: 16
+  shutterstock:
+    duration_sec:
+      min: 5
+      max: 60
+    max_size_mb: 4096  # 4 GB
+    allowed_containers: ["mp4", "mov"]
+    reject_containers: []
+  pond5:
+    duration_sec:
+      min: 5
+      max: 60
+    allowed_containers: ["mp4", "mov"]
+    reject_containers: ["avi"]
+    size_limits_mb_by_bucket:
+      HD: 3072
+      4K_6K: 5120
+      8K: 6144
+    accepted_codecs: ["h264", "hevc", "prores"]

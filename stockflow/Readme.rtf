@@ -1,0 +1,18 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 HelveticaNeue-Bold;\f1\fnil\fcharset0 HelveticaNeue;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab560
+\pard\pardeftab560\partightenfactor0
+
+\f0\b\fs40 \cf0 Stockflow\
+\pard\pardeftab560\slleading20\pardirnatural\partightenfactor0
+
+\f1\b0\fs26 \cf0 \
+\
+\pard\pardeftab560\slleading20\partightenfactor0
+\cf0 I have been trying to build the foundations of an automated pipeline to: 1) ensure my nature cam videos, based on their resolution & originating format (typically AVI, sometimes MP4, rarely MOV at this point) are quality checked for requirements at Adobe Stock, Shutterstock and Pond5 for sale; 2) determine whether the originating file is 'rich' enough to warrant MOV ProRes format and then; 3) remove the trail cam metadata full-screen width bottom band by hiding with a crop/vflip/gblur to ensure preservation of original resolution and then conditionally output/save as an MP4 (if 'richness' doesn't warrant MOV) and MOV otherwise; 4) based on filename text/words between the file extension and the first preceding numeric character, derive necessary & appropriate title, description, keywords, categories, etc. to populate what's possible into the image output files themselves and anything else into a CSV that can be uploaded separately - especially where FTP isn't enabled (as is the case for my account at adobe presently) 5) FTP per site requirements to supporting sites using their preferred FTP protocol (presently, I only expect Shutterstock and Pond5 as they're the only ones that have allowed me to declare separate credentials, which I've stored in my Apple Passwords; 6) once FTP upload is complete for the available sites, I'd like the browser to open on the contributor portals of the 3 sites so that I can manually complete any necessary remaining uploads, application of CSVs, review the submission candidates and finally submit them. I've started a project folder titled stockflow and I'd like your recommendations on how best to implement this automation pipeline. the following script, which definitely is just to inform your work and is not robust produces the best results when hiding the metadata band after trying multiple filters and parms. Please break this down into manageable chunks / steps that can be independently unit tested in a logical way. I'm open to using Cursor, but I'm also a bit afraid of it going off in weird or unnecessarily complex directions. Regardless, I'm fine with using pre-existing cli tools like ffmpeg as can be seen in the following script and I prefer using Python where you believe using code vs. shell scripts is a better choice. ultimately, it'd be great if I could move whatever we prove out up to the cloud somewhere for others to use from my GitHub repos or even more ideally as a subscription or ad-based free service for people to help automate their workflows, but the cloud and money making is a later concern. just making you aware if it helps guide your decisions. \
+\
+Script work: BH=59; PAD=1; mkdir -p out; for f in *.AVI; do ffmpeg -y -i "$f" -filter_complex "[0:v]split=2[base][tmp];[tmp]crop=iw:$\{BH\}:0:ih-2*$\{BH\}-$\{PAD\},vflip,gblur=sigma=2:steps=2[patch];[base][patch]overlay=0:main_h-$\{BH\}" -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a copy "out/$\{f%.*\}_cleared.mp4"; done \
+}

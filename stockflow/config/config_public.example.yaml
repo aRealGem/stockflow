@@ -1,0 +1,87 @@
+encode:
+  ffmpeg: "ffmpeg"
+  ffprobe: "ffprobe"
+  exiftool: "exiftool"
+  bh_ratio: 0.07
+  pad: 1
+  gblur_sigma: 2.0
+  gblur_steps: 2
+  mp4_crf: 18
+  mp4_preset: "slow"
+  mp4_pix_fmt: "yuv420p"
+  mp4_faststart: true
+  prores_profile: 3
+  prores_pix_fmt: "yuv422p10le"
+  keep_audio: false
+  adobe_pcm_audio: false
+  normalize_fps: true
+  fps_epsilon: 0.08
+
+decision:
+  prefer_prores_min_bit_depth: 10
+  prefer_prores_min_chroma: "422"
+  force_mp4_for_8bit_420: true
+
+preflight:
+  enforce_resolution: true
+  min_width: 1920
+  min_height: 1080
+
+paths:
+  in_root: "./in"
+  out_root: "./out"
+  csv_root: "./csv"
+
+portals:
+  adobe: "https://contributor.stock.adobe.com/en/uploads"
+  shutterstock: "https://submit.shutterstock.com/"
+  pond5: "https://www.pond5.com/my_uploads"
+
+sites:
+  pond5:
+    host: "ftp.pond5.com"
+    port: 21
+    explicit_tls: false
+    sftp: false
+    credentials:
+      service: "stockflow/pond5"
+      username: "${POND5_USER}"
+  shutterstock:
+    host: "ftps.shutterstock.com"
+    port: 21
+    explicit_tls: true
+    sftp: false
+    credentials:
+      service: "stockflow/shutterstock"
+      username: "${SSTK_USER}"
+  adobe:
+    host: "${ADOBE_SFTP_HOST}"
+    port: 22
+    explicit_tls: false
+    sftp: true
+    credentials:
+      service: "stockflow/adobe"
+      username: "${ADOBE_USER}"
+
+llm:
+  provider: openai
+  model: gpt-5-mini
+  temperature: 0.4
+  max_output_tokens: 700
+  json_strict: true
+  keyring:
+    service: stockflow/openai
+    username: api
+  pricing_input_per_million: 0.25
+  pricing_output_per_million: 2.00
+
+csv:
+  max_keywords_master: 50
+  max_keywords_shutterstock: 49
+  max_keywords_pond5: 50
+  max_keywords_adobe: 49
+  pond5_category_animals: 1
+  adobe_category_animals: 4
+  pond5_key: originalfilename
+
+
